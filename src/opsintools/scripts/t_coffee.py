@@ -119,7 +119,7 @@ def run_t_coffee(work_dir, fasta_file, template_file, output_alignment, log_file
         'output': 'aln,score_ascii',
         'method': ','.join(methods),
         'template_file': template_file,
-        'pdb_min_sim': 90,
+        'pdb_min_sim': 0, # a real threshold might lead to template rejection if there are ambiguities
         'pdb_min_cov': 0,
         'thread': threads
     }
