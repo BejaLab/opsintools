@@ -1,7 +1,7 @@
 def parse_args(description):
     from argparse import ArgumentParser
 
-    parser = ArgumentParser(description = 'A wrapper for mustang MSA to be used with t_coffee.')
+    parser = ArgumentParser(description = description)
 
     parser.add_argument('input', nargs = '?', metavar = 'INPUT', help = 'concatenated PDB structures')
     parser.add_argument('-i', metavar = 'INPUT', help = 'concatenated PDB structures')

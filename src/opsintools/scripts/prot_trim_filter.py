@@ -76,7 +76,7 @@ def check_aln_seq(aln, max_rmsd, min_len, min_aln_len, max_aln_len, ref_lys_pos)
     """
     
     if not aln.alignment:
-        raise ValueError(f"Alignment is empty in {aln_file}")
+        raise ValueError("Alignment of the query to the reference is empty")
 
     # If criteria not met return empty
     if aln.rmsd > max_rmsd or len(aln.alignment) < min_aln_len or aln.seq_lens[1] < min_len:

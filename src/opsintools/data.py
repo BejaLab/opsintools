@@ -75,7 +75,7 @@ def opsindata_cli():
 
     main_group.add_argument('-d', metavar = 'DIRNAME', required = True, help = 'download directory')
     main_group.add_argument('-r', metavar = 'REPO', type = str, default = BUILD_REPO, help = 'custom gh repository')
-    main_group.add_argument('-t', metavar = 'REPO', type = str, default = 'latest', help = 'release tag name')
+    main_group.add_argument('-t', metavar = 'TAG', type = str, default = 'latest', help = 'release tag name')
     main_group.add_argument('-f', action = 'store_true', help = 'whether to force download')
 
     args = parser.parse_args()
@@ -161,7 +161,6 @@ def opsinpdb_cli():
     else:
         is_file = False
         file_or_accession = args.a
-    output_file = args.o if args.o else '/dev/stdout'
 
     run_with_logger(opsinpdb,
         file_or_accession = file_or_accession,

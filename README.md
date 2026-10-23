@@ -56,7 +56,7 @@ Advanced:
   --pad-c PAD_C         C-terminal padding for query trimming (default: 30)
   --max-seq-id MAX_SEQ_ID
                         maximum sequence identity for predicted templates (default: 0.9)
-  --methods METHODS     t-coffee methods to use (default: sap_pair,mustang_pair,t_coffee_msa,probcons_msa)
+  --methods METHODS     t-coffee methods to use (default: mtm_align_msa)
 ```
 
 Opsin homology based on protein structures. The input is an opsin structure in PDB format and a suitable reference dataset (can be dowloaded from [opsintools-build](https://github.com/BejaLab/opsintools-build/releases)), the output is the mapping between positions in the query and the positions in the reference in the transmembrane regions. Both the CLI and the API generate output files located in the specified directory:
@@ -67,7 +67,7 @@ Opsin homology based on protein structures. The input is an opsin structure in P
 * `t_coffee.aln.score_ascii` - alignment scores
 * `t_coffee.aln.log` - structural alignment log
 * `opsinmap.json` - json file with the alignment
-* `mapping.tsv` - tsv file with the position mapping
+* `mapping.tsv` - tsv file with the position mapping (query residues missing from the structure have an empty `query_bfactor`, and `X` as `query_res` when the PDB file does not give their sequence)
 
 The API function `opsinmap3d` returns the dictionary mapping reference positions to the query positions as its output.
 
@@ -90,7 +90,7 @@ Arguments:
   -t THREADS            number of threads to use (default: 1)
 
 Advanced:
-  --methods METHODS     t-coffee methods to use (default: sap_pair,mustang_pair,t_coffee_msa,probcons_msa)
+  --methods METHODS     t-coffee methods to use (default: mtm_align_msa)
 ```
 
 Runs `t-coffee` on a set of PDB files and parses the results. The output is an object of the custom class `Tcoffee`. The output directory will contain:
@@ -130,7 +130,7 @@ Arguments:
 Opsin homology based on protein profiles. The input is a fasta file with multiple opsin sequences and a set of reference dataset from [opsintools-build](https://github.com/BejaLab/opsintools-build/releases). The output is the mapping between positions in the queries and the positions in the reference. For each query the best-fitting dataset is chosen. Both the CLI and the API generate output files located in the specified directory:
 
 * `{dataset}/hmmsearch.txt` - raw `hmmsearch` output for each reference dataset
-* `trimmed.pdb` - trimmed query structure
+* `trimmed.fasta` - trimmed query sequences
 * `opsinmap.json` - json file with alignments
 * `mapping.tsv` - tsv file with the position mapping
 
