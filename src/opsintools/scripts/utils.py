@@ -1,6 +1,8 @@
 from Bio import SeqIO, PDB
 from Bio.Seq import Seq
 from Bio.SeqFeature import SeqFeature, FeatureLocation
+from Bio.Data.PDBData import protein_letters_3to1_extended
+from opsintools.globals import logger
 import warnings
 import re
 
@@ -21,26 +23,31 @@ def get_pdb_record(pdb_file, seq_id = 'chain_A'):
     try:
         seqres_record = SeqIO.read(pdb_file, "pdb-seqres")
     except ValueError: # No SEQRES
-        if first_pos > 1:
-            raise ValueError(f"First residue in ATOM records is >1 ({first_pos}) but no SEQRES found in {pdb_file}")
         record = atom_record
-        start, stop = 0, len(record.seq)
+        record.seq = get_numbered_seq(structure)
+        start, stop = first_pos - 1, last_pos
     else:
         record = seqres_record
         regex = str(atom_record.seq).replace('X', '.')
         search = re.search(regex, str(record.seq))
         if not search:
-            raise ValueError(f"SEQRES does not match ATOM records in {pdb_file}")
-        start, stop = search.span()
-        if start < first_pos - 1:
-            # A rare case when SEQRES was trimmed in the original PDB file
-            missing = first_pos - 1
-            record.seq = 'X' * missing + record.seq
-            start += missing
-            stop += missing
-        elif start > first_pos - 1:
-            # A case when SeqIO.read(pdb_file, "pdb-atom") trimmed leading UNK residues
-            start += first_pos - start - 1
+            # SEQRES leaves out residues that the numbering skips (e.g. 1C3W):
+            # use the ATOM records, with X for the unobserved residues
+            logger.warning(f"SEQRES does not match ATOM records in {pdb_file}, using ATOM records")
+            record = atom_record
+            record.seq = get_numbered_seq(structure)
+            start, stop = first_pos - 1, last_pos
+        else:
+            start, stop = search.span()
+            if start < first_pos - 1:
+                # A rare case when SEQRES was trimmed in the original PDB file
+                missing = first_pos - 1
+                record.seq = 'X' * missing + record.seq
+                start += missing
+                stop += missing
+            elif start > first_pos - 1:
+                # A case when SeqIO.read(pdb_file, "pdb-atom") trimmed leading UNK residues
+                start += first_pos - start - 1
 
     record.id = record.description = seq_id
     record.letter_annotations["b_factors"] = [ bfactors.get(i+1, "") for i in range(len(record.seq)) ]
@@ -61,6 +68,19 @@ def get_ca_bfactors(structure, model = 0, chain = 'A'):
         if het == ' ' and 'CA' in res:
             ca_bfactors[pos] = res['CA'].get_bfactor()
     return ca_bfactors
+
+def get_numbered_seq(structure, model = 0, chain = 'A'):
+    """Get the sequence of the ATOM records up to the last residue
+    with X for the positions not observed, so that position = residue number
+    """
+    _, last = get_first_and_last(structure, model, chain)
+    residues = {}
+    for res in structure[model][chain]:
+        het, pos, ins_code = res.id
+        aa = protein_letters_3to1_extended.get(res.get_resname().upper(), 'X')
+        if not het.strip() or aa != 'X':
+            residues.setdefault(pos, aa)
+    return Seq(''.join(residues.get(pos, 'X') for pos in range(1, last + 1)))
 
 def get_first_and_last(structure, model = 0, chain = 'A'):
     """Get first and last aminoacid residues in a structure"""
