@@ -78,7 +78,7 @@ def run_mtm_align_msa(cat_pdb_file: str, output_alignment: str) -> None:
         process = subprocess.run(cmd, cwd = work_dir)
         process.check_returncode()
         fasta_path = outdir / "result.fasta"
-        fasta_path.rename(output_alignment_path)
+        shutil.move(fasta_path, output_alignment_path)
 
 # TODO: Not ready yet, outputs a2m
 def run_learnmsa_msa(input_file: str, output_alignment: str) -> None:
@@ -109,7 +109,7 @@ def run_mustang_msa(cat_pdb_file: str, output_alignment: str) -> None:
         process = subprocess.run(cmd, cwd = work_dir)
         process.check_returncode()
         fasta_path = prefix.with_suffix(".afasta")
-        fasta_path.rename(output_alignment_path)
+        shutil.move(fasta_path, output_alignment_path)
 
 def run_t_coffee(work_dir, fasta_file, template_file, output_alignment, log_file, methods, threads):
     output_alignment_real = Path(output_alignment).resolve()
