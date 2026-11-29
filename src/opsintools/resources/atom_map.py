@@ -7,6 +7,7 @@ atoms = {
         "CA": "CA",
         "C": "C",
         "O": "O",
+        "OXT": "OXT",
         "CB": "CB",
         "CG": "CG",
         "CD": "CD",

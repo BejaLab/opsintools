@@ -90,8 +90,14 @@ def process_pdb(
         my_space['polymer_residues'] = set()
         my_space['non_polymer_residues'] = set()
 
-        pm.iterate("polymer", "polymer_residues.add(int(resi))", space = my_space)
-        pm.iterate("not polymer", "non_polymer_residues.add(int(resi))", space = my_space)
+        # Remapped HETATM components (e.g. RET) are bonded to the polymer but must be numbered after it
+        het_resn = sorted({resn_to for components in atom_map.values() for resn_to, d in components.items() if d['type'] == 'HETATM'})
+        is_polymer = "polymer"
+        if het_resn:
+            is_polymer = f"(polymer and not resn {'+'.join(het_resn)})"
+
+        pm.iterate(is_polymer, "polymer_residues.add(int(resi))", space = my_space)
+        pm.iterate(f"not {is_polymer}", "non_polymer_residues.add(int(resi))", space = my_space)
 
         if not my_space['polymer_residues']:
             raise ValueError(f"No atoms left, check your filtering criteria")
@@ -100,10 +106,10 @@ def process_pdb(
 
         # temporally re-number them to put outside of the target range
         my_space['offset'] = my_space['target_resi'] + len(my_space['non_polymer_residues']) + 1000
-        pm.alter("not polymer", "resi = offset + int(resi)", space = my_space)
+        pm.alter(f"not {is_polymer}", "resi = offset + int(resi)", space = my_space)
         for resi in my_space['non_polymer_residues']:
             from_resi = resi + my_space['offset']
             my_space['target_resi'] += 1
-            pm.alter(f"(not polymer) and resi {from_resi}", "resi = target_resi", space = my_space)
+            pm.alter(f"(not {is_polymer}) and resi {from_resi}", "resi = target_resi", space = my_space)
 
         pm.save(output_file)
