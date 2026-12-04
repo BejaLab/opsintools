@@ -308,8 +308,7 @@ def opsinmaphmm(
                         if hmm_not_gap and query_not_gap:
                             if first_hmm_pos is None:
                                 first_hmm_pos, first_query_pos = hmm_pos, query_pos
-                            else:
-                                last_hmm_pos, last_query_pos = hmm_pos, query_pos
+                            last_hmm_pos, last_query_pos = hmm_pos, query_pos
                             if ref_not_gap:
                                 ref_score = Hmmer.decode_prob(ref_pp_res)
                                 query_score = Hmmer.decode_prob(query_pp_res)
